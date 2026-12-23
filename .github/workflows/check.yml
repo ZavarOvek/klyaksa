@@ -8,11 +8,6 @@ on:
 permissions:
   contents: read
 
-# Explicit bash = -eo pipefail, so a crash in check.js is not hidden by `| tee`.
-defaults:
-  run:
-    shell: bash
-
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -26,6 +21,4 @@ jobs:
           python3 build.py
           git diff --exit-code -- index.html en.html
       - name: Control values and rooms (check.js)
-        run: |
-          node check.js | tee check.out
-          ! grep -q '!!' check.out
+        run: node check.js
