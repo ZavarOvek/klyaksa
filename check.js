@@ -2,8 +2,10 @@
 // Розбіжність друкується з «!!» і дає код виходу 1.
 const fs = require('fs');
 globalThis.fail = msg => { console.log('!! ' + msg); process.exitCode = 1; };
+globalThis.checks = 0;
 // Допуск 1e-4, бо вікі округлює до чотирьох знаків.
 globalThis.expect = (name, got, want) => {
+  checks++;
   if (Math.abs(got - want) < 1e-4) console.log('ok', name, want);
   else fail(`${name}: want ${want}, got ${got}`);
 };
@@ -51,3 +53,6 @@ for (const lang of ['uk', 'en']) {
   }`;
   (0, eval)(`(() => {${src}})()`);
 }
+// Якщо блок звірок перестане виконуватися, скрипт інакше мовчки лишиться зеленим.
+const CHECKS = 12;
+if (checks !== CHECKS) fail(`виконано звірок: ${checks}, має бути ${CHECKS}`);
