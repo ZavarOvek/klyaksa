@@ -490,17 +490,25 @@
     });
     if (weak && weak.gain < 0.995) out.push({ t: S.hurts(sbName(weak.id), x2(weak.gain)), mood: 'sad' });
     else if (weak) {
-      let best = null;
-      for (const id of SBO) {
-        if (id === weak.id || !direct(id)) continue;
-        const shot = sbCalc(s, s.mods.map((x, k) => (k === weak.i ? id : x))).win.total;
-        if (!best || shot > best.shot) best = { id, shot };
-      }
+      const bestSwap = slot => {
+        let best = null;
+        for (const id of SBO) {
+          if (id === s.mods[slot] || !direct(id)) continue;
+          const shot = sbCalc(s, s.mods.map((x, k) => (k === slot ? id : x))).win.total;
+          if (!best || shot > best.shot) best = { slot, id, shot };
+        }
+        return best;
+      };
+      const best = bestSwap(weak.i);
       if (best && best.shot / c.win.total >= 1.1) {
         const p = SBM[weak.id].pile, n = s.mods.filter(id => SBM[id].pile === p).length;
         const a = [sbName(weak.id), x2(weak.gain), sbName(best.id), x2(best.shot / weak.without)];
         const stacked = n > 1 && ['base', 'elem', 'fac', 'ms'].includes(p) && !(p === 'elem' && c.h.lines.some(l => l.tm < 1));
         out.push({ t: stacked ? S.swapPile(...a, T.sb.piles[p], n) : S.swap(...a), mood: 'idle' });
+      } else {
+        /* Стихії зливаються в пари, тож вигідна заміна буває і не в найслабшому слоті. */
+        const other = s.mods.map((_, i) => bestSwap(i)).reduce((x, y) => (y.shot > x.shot ? y : x));
+        if (other.shot / c.win.total >= 1.1) out.push({ t: S.swapOther(sbName(s.mods[other.slot]), sbName(other.id), x2(other.shot / c.win.total)), mood: 'idle' });
       }
     }
     if (has('cd') && !has('cc') && b.cc < 0.3) out.push({ t: S.critNoChance(pct(b.cc)), mood: 'idle' });
